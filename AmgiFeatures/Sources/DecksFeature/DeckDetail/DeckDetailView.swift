@@ -48,6 +48,7 @@ struct DeckDetailView: View {
         guard let alert = currentAlert else { return "" }
         switch alert {
         case .empty: return "Empty \"\(shortTitle)\"?"
+        case .forget: return "Forget \"\(shortTitle)\"?"
         case .error(let title, _): return title
         }
     }
@@ -164,6 +165,14 @@ struct DeckDetailView: View {
                             Label("Increase Review Limit…", systemImage: "plus.rectangle.on.rectangle")
                         }
                     }
+                    Section {
+                        Button(role: .destructive) {
+                            destination = .alert(.forget)
+                        } label: {
+                            Label("Forget & Relearn…", systemImage: "arrow.counterclockwise")
+                        }
+                        .disabled(model.isEmpty || model.actionInFlight)
+                    }
                 }
                 Section {
                     Button {
@@ -253,6 +262,11 @@ private extension DeckDetailView {
                 Task { await runEmpty() }
             }
             Button("Cancel", role: .cancel) {}
+        case .forget:
+            Button("Forget All Cards", role: .destructive) {
+                Task { await runForget() }
+            }
+            Button("Cancel", role: .cancel) {}
         case .error:
             Button("OK", role: .cancel) {}
         }
@@ -263,6 +277,8 @@ private extension DeckDetailView {
         switch alert {
         case .empty:
             Text("Cards will be returned to their home decks.")
+        case .forget:
+            Text("Every card in this deck and its subdecks becomes new again, as if you had never studied it. Your review history is kept. Sync first if you want a safe copy of your current progress on AnkiWeb.")
         case .error(_, let message):
             Text(message)
         }
@@ -279,6 +295,12 @@ private extension DeckDetailView {
     func runEmpty() async {
         if let err = await model.empty() {
             destination = .alert(.error(title: "Couldn't empty \"\(shortTitle)\"", message: err))
+        }
+    }
+
+    func runForget() async {
+        if let err = await model.forgetAll() {
+            destination = .alert(.error(title: "Couldn't forget \"\(shortTitle)\"", message: err))
         }
     }
 

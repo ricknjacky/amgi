@@ -86,6 +86,13 @@ extension CardClient: DependencyKey {
             removeCards: { cardIds in
                 try await backend.invoke(.removeCards(cardIds: cardIds))
                 logger.info("Removed \(cardIds.count) cards")
+            },
+            resetCardsToNew: { search in
+                let ids = try await backend.invoke(.searchCardIds(query: search))
+                guard !ids.isEmpty else { return 0 }
+                try await backend.invoke(.scheduleCardsAsNew(cardIds: ids, log: true))
+                logger.info("Reset \(ids.count) cards to new")
+                return ids.count
             }
         )
     }()

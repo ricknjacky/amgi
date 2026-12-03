@@ -22,6 +22,9 @@ public struct CardClient: Sendable {
     public var getCardFlags: @Sendable (_ cardId: CardID) async throws -> UInt32
     public var hasUndoableAction: @Sendable () async throws -> Bool
     public var removeCards: @Sendable (_ cardIds: [CardID]) async throws -> Void
+    /// Resets every card matching `search` (subdecks included for a `deck:` term)
+    /// to the new state and returns how many were reset.
+    public var resetCardsToNew: @Sendable (_ search: String) async throws -> Int
 }
 
 extension CardClient: TestDependencyKey {

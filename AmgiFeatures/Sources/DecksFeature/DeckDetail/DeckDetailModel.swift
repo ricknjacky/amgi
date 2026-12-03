@@ -46,6 +46,7 @@ final class DeckDetailModel {
     var exportInProgress = false
 
     @ObservationIgnored @Dependency(\.deckClient) private var deckClient
+    @ObservationIgnored @Dependency(\.cardClient) private var cardClient
     @ObservationIgnored @Dependency(\.statsClient) private var statsClient
     @ObservationIgnored @Dependency(\.collectionStore) private var store
     @ObservationIgnored private var statsTask: Task<Void, Never>?
@@ -133,6 +134,22 @@ final class DeckDetailModel {
         defer { actionInFlight = false }
         do {
             try await deckClient.emptyFilteredDeck(deck.id)
+            store.apply(CollectionChanges(card: true, deck: true, studyQueues: true))
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
+    /// Forgets every card in this deck and its subdecks so the deck can be
+    /// studied again from scratch. Returns nil on success; otherwise an
+    /// error message to surface.
+    func forgetAll() async -> String? {
+        actionInFlight = true
+        defer { actionInFlight = false }
+        do {
+            let count = try await cardClient.resetCardsToNew(DeckSearch.term(deck.name))
+            showFeedback(count == 0 ? "No cards to reset" : "Forgot \(count) cards — relearn from the start")
             store.apply(CollectionChanges(card: true, deck: true, studyQueues: true))
             return nil
         } catch {
