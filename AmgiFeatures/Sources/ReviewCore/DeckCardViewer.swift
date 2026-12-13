@@ -8,7 +8,7 @@ public import AnkiKit
 import AnkiServices
 import Dependencies
 import Foundation
-import Observation
+public import Observation
 
 /// A view-only walk through every card in a deck, for revising. It never
 /// touches the scheduler: no answer is recorded, no due date moves.

@@ -3,7 +3,7 @@
 //  ReviewFeature
 //
 
-import SwiftUI
+package import SwiftUI
 import AmgiCardWeb
 import AppCore
 import Theme
