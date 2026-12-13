@@ -86,10 +86,13 @@ struct DeckDetailView: View {
             .modifier(SheetCoverModifier(
                 destination: $destination,
                 deckId: deck.id,
+                deckName: deck.name,
+                deckTitle: shortTitle,
                 onReviewDismiss: {
                     destination = nil
                     store.invalidateAll()
                 },
+                onViewerDismiss: { destination = nil },
                 sheetContent: { sheet in AnyView(sheetContent(for: sheet)) }
             ))
             .modifier(AlertModifier(
@@ -175,6 +178,12 @@ struct DeckDetailView: View {
                     }
                 }
                 Section {
+                    Button {
+                        destination = .viewCards
+                    } label: {
+                        Label("View Cards (No Study)", systemImage: "eye")
+                    }
+                    .disabled(model.isEmpty)
                     Button {
                         Task { await runExport() }
                     } label: {

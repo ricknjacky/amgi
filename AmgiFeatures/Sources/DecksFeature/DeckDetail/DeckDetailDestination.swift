@@ -14,6 +14,7 @@ import CasePaths
 @CasePathable
 enum DeckDetailDestination {
     case review
+    case viewCards
     case alert(DeckDetailAlert)
     case sheet(DeckDetailSheet)
 }

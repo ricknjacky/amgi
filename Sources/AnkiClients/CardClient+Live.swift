@@ -93,6 +93,9 @@ extension CardClient: DependencyKey {
                 try await backend.invoke(.scheduleCardsAsNew(cardIds: ids, log: true))
                 logger.info("Reset \(ids.count) cards to new")
                 return ids.count
+            },
+            searchIds: { search in
+                try await backend.invoke(.searchCardIds(query: search))
             }
         )
     }()

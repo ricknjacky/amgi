@@ -25,6 +25,8 @@ public struct CardClient: Sendable {
     /// Resets every card matching `search` (subdecks included for a `deck:` term)
     /// to the new state and returns how many were reset.
     public var resetCardsToNew: @Sendable (_ search: String) async throws -> Int
+    /// Ids of every card matching an Anki search, in the engine's default order.
+    public var searchIds: @Sendable (_ search: String) async throws -> [CardID]
 }
 
 extension CardClient: TestDependencyKey {

@@ -21,13 +21,19 @@ import UniformTypeIdentifiers  // UTType.data
 struct SheetCoverModifier: ViewModifier {
     let destination: Binding<DeckDetailDestination?>
     let deckId: DeckID
+    let deckName: String
+    let deckTitle: String
     let onReviewDismiss: () -> Void
+    let onViewerDismiss: () -> Void
     let sheetContent: (DeckDetailSheet) -> AnyView
 
     func body(content: Content) -> some View {
         content
             .fullScreenCover(isPresented: destination.review) {
                 ReviewView(deckId: deckId) { onReviewDismiss() }
+            }
+            .fullScreenCover(isPresented: destination.viewCards) {
+                DeckCardViewerView(deckName: deckName, title: deckTitle) { onViewerDismiss() }
             }
             .sheet(item: destination.sheet) { sheet in
                 sheetContent(sheet)
